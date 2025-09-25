@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}כל הפרויקטים{% endblock %}
+
+{% block header %}
+  <h1>כל הפרויקטים/משימות</h1>
+  <nav class="nav-row">
+    <a class="btn" href="/task/new">+ משימה/פרויקט חדש</a>
+    <a class="btn" href="/calendar">לוח שנה</a>
+    <a class="btn" href="/kanban">Kanban</a>
+    <a class="btn" href="/teams">צוותים</a>
+    <a class="btn" href="/members">חברים</a>
+  </nav>
+{% endblock %}
+
+{% block content %}
+
+<section class="filters card">
+  <h2>סינון לפי סטטוס</h2>
+  <form method="get" action="/" class="filters-form">
+    <fieldset class="checkbox-group">
+      {% for value, label in STATUS_CHOICES %}
+        <label class="checkbox">
+          <input
+            type="checkbox"
+            name="status"
+            value="{{ value }}"
+            {% if selected_statuses and value in selected_statuses %}checked{% endif %}
+          >
+          <span>{{ label }}</span>
+        </label>
+      {% endfor %}
+    </fieldset>
+    <div class="actions">
+      <button class="btn" type="submit">סנן</button>
+      <a class="btn secondary" href="/">נקה סינון</a>
+    </div>
+    {% if selected_statuses and selected_statuses|length > 0 %}
+      <small>סינון פעיל: {{ selected_statuses|list|join(', ') }}</small>
+    {% else %}
+      <small>מציג את כל הסטטוסים</small>
+    {% endif %}
+  </form>
+</section>
+
+<section class="recent">
+  <h2>רשימת פרויקטים/משימות</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>שם פרויקט</th>
+          <th>צוותים</th>
+          <th>סטטוס</th>
+          <th>תאריכים</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+        <tr>
+          <td class="title-cell"><a href="/task/{{task.id}}">{{task.title}}</a></td>
+          <td>
+            <div class="teams-badges">
+              {% for t in task.teams %}
+                {% set c = colors.get(t.name, '#6f42c1') %}
+                <span class="badge" style="background:{{c}}">{{t.name}}</span>
+              {% endfor %}
+            </div>
+          </td>
+          <td>
+            {% set c = '#6f42c1' %}
+            {% if task.teams and task.teams[0].name in colors %}{% set c = colors[task.teams[0].name] %}{% endif %}
+            <span class="status-pill" style="border-color:{{c}}">{{task.status}}</span>
+          </td>
+          <td>
+            <small>
+              {{ task.start_date.strftime('%d.%m.%Y') if task.start_date else '—' }}
+              →
+              {{ task.end_date.strftime('%d.%m.%Y') if task.end_date else '—' }}
+            </small>
+          </td>
+          <td><a class="btn" href="/task/{{task.id}}">פתח</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">לא נמצאו פרויקטים בהתאמה לסינון</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

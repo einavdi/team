@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card form-card">
+  <header class="card-head">
+    <div>
+      <h1 class="title">משימה חדשה</h1>
+      <p class="subtitle">הגדר כותרת, תיאור, סטטוס, עדיפות ושייך חברי צוות.</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/">ביטול</a>
+      <button form="task-new" class="btn primary">שמירה</button>
+    </div>
+  </header>
+
+  <form id="task-new" method="post" action="/task/create" class="form-grid">
+    
+    <!-- יוצר המשימה -->
+    <div class="field span2">
+      <label for="creator_email">יוצר המשימה (ראש צוות/הנהלה בלבד)</label>
+      <select id="creator_email" name="creator_email" required>
+        {% for name,email in creators %}
+          <option value="{{email}}">{{name}} ({{email}})</option>
+        {% endfor %}
+      </select>
+    </div>
+    
+    <!-- כותרת -->
+    <div class="field span2">
+      <label for="title">כותרת *</label>
+      <input id="title" name="title" required placeholder="כותרת קצרה וברורה" />
+    </div>
+
+    <!-- תיאור -->
+    <div class="field span2">
+      <label for="description">תיאור</label>
+      <textarea id="description" name="description" rows="4" placeholder="מה צריך לעשות, הגדרה מלאה, קישורים וכו׳"></textarea>
+    </div>
+
+    <!-- תאריכים -->
+    <div class="field">
+      <label for="start_date">תאריך התחלה</label>
+      <input id="start_date" name="start_date" type="date"/>
+    </div>
+    <div class="field">
+      <label for="end_date">תאריך סיום</label>
+      <input id="end_date" name="end_date" type="date"/>
+    </div>
+    
+
+    <!-- סטטוס -->
+    <div class="field">
+      <label>סטטוס</label>
+      <div class="segmented">
+        {% for s in STATUSES %}
+          <input type="radio" id="st-{{ loop.index }}" name="status" value="{{ s }}" {{ 'checked' if s=='Backlog' else '' }}>
+          <label for="st-{{ loop.index }}">{{ s }}</label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- עדיפות -->
+    <div class="field">
+      <label>עדיפות</label>
+      <div class="segmented">
+        {% for p in PRIORITIES %}
+          <input type="radio" id="pr-{{ loop.index }}" name="priority" value="{{ p }}" {{ 'checked' if p=='Low' else '' }}>
+          <label for="pr-{{ loop.index }}">{{ p }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    <!-- שייכות משימה לחברי צוות (assignees) -->
+<div class="field span2">
+  <label>שייך חברי צוות (אפשר לבחור כמה)</label>
+
+  <!-- Grid של 4 עמודות קבועות -->
+  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+
+    <!-- עמודת הנהלה (כולל הנהלה + ראשי צוותים) -->
+    <div>
+      <h3 class="team-head">הנהלה</h3>
+      {% for m in groups["הנהלה"] %}
+        <label class="chk pill">
+          <input type="checkbox" name="assignee_ids" value="{{ m.id }}">
+          <span class="pill-body"><strong>{{ m.full_name }}</strong></span>
+        </label>
+      {% endfor %}
+    </div>
+
+    <!-- עמודת תשתיתי -->
+    <div>
+      <h3 class="team-head">תשתיתי</h3>
+      {% for m in groups["תשתיתי"] %}
+        <label class="chk pill">
+          <input type="checkbox" name="assignee_ids" value="{{ m.id }}">
+          <span class="pill-body"><strong>{{ m.full_name }}</strong></span>
+        </label>
+      {% endfor %}
+    </div>
+
+    <!-- עמודת אפליקטיבי -->
+    <div>
+      <h3 class="team-head">אפליקטיבי</h3>
+      {% for m in groups["אפליקטיבי"] %}
+        <label class="chk pill">
+          <input type="checkbox" name="assignee_ids" value="{{ m.id }}">
+          <span class="pill-body"><strong>{{ m.full_name }}</strong></span>
+        </label>
+      {% endfor %}
+    </div>
+
+    <!-- עמודת SOC -->
+    <div>
+      <h3 class="team-head">SOC</h3>
+      {% for m in groups["SOC"] %}
+        <label class="chk pill">
+          <input type="checkbox" name="assignee_ids" value="{{ m.id }}">
+          <span class="pill-body"><strong>{{ m.full_name }}</strong></span>
+        </label>
+      {% endfor %}
+    </div>
+
+  </div>
+
+  <small class="muted">טיפ: אפשר לבחור כמה, ולבטל בלחיצה חוזרת.</small>
+</div>
+
+
+    <!-- כפתורים במובייל -->
+    <div class="actions-mobile span2">
+      <button class="btn primary">שמירה</button>
+      <a class="btn" href="/">ביטול</a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

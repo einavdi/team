@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card form-card">
+  <header class="card-head">
+    <div>
+      <h1 class="title">עריכת משימה #{{ task.id }}</h1>
+      <p class="subtitle">עדכן סטטוס, עדיפות, חברי צוות ויעד.</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/">ביטול</a>
+      <button form="task-edit" class="btn primary">שמירה</button>
+    </div>
+  </header>
+
+  <form id="task-edit" method="post" action="/task/{{task.id}}/edit" class="form-grid">
+    <div class="field span2">
+      <label for="title">כותרת *</label>
+      <input id="title" name="title" required value="{{ task.title }}" />
+    </div>
+
+    <div class="field span2">
+      <label for="description">תיאור</label>
+      <textarea id="description" name="description" rows="4">{{ task.description or '' }}</textarea>
+    </div>
+
+    <div class="field">
+      <label>סטטוס</label>
+      <div class="segmented">
+        {% for s in STATUSES %}
+          <input type="radio" id="st-{{ loop.index }}" name="status" value="{{ s }}" {{ 'checked' if task.status==s else '' }}>
+          <label for="st-{{ loop.index }}">{{ s }}</label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>עדיפות</label>
+      <div class="segmented">
+        {% for p in PRIORITIES %}
+          <input type="radio" id="pr-{{ loop.index }}" name="priority" value="{{ p }}" {{ 'checked' if task.priority==p else '' }}>
+          <label for="pr-{{ loop.index }}">{{ p }}</label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="due_date">צפי סיום</label>
+      <input id="due_date" type="date" name="due_date" value="{{ task.due_date or '' }}" />
+    </div>
+
+    <div class="field">
+      <label for="project_id">פרויקט</label>
+      <select id="project_id" name="project_id">
+        <option value="">— ללא —</option>
+        {% for p in projects %}
+          <option value="{{ p.id }}" {{ 'selected' if task.project_id==p.id else '' }}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field span2">
+      <label>חברי צוות</label>
+      <div class="chips">
+        {% set selected_ids = task.assignees | map(attribute='id') | list %}
+        {% for m in members %}
+          <input type="checkbox" id="m-{{ m.id }}" name="assignee_ids" value="{{ m.id }}" {{ 'checked' if m.id in selected_ids else '' }}>
+          <label class="chip" for="m-{{ m.id }}">{{ m.name }}</label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="actions-mobile span2">
+      <button class="btn primary">שמירה</button>
+      <a class="btn" href="/">ביטול</a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

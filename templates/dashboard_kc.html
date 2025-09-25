@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="cal-container"><!-- משתמש במעטפת ברוחב 1200 כמו שאר העמודים -->
+
+  <!-- כותרת הדאשבורד -->
+  <div class="cal-header">
+    <div class="cal-title">דאשבורד</div>
+    <div class="muted">תצוגה מהירה: קנבן · לוח שנה</div>
+  </div>
+
+  <!-- שתי עמודות רספונסיביות -->
+  <div style="display:grid; gap:16px; grid-template-columns:1fr; width:100%;">
+    <style>
+      /* רספונסיביות פשוטה בלי לפגוע ב-CSS הכללי */
+      @media (min-width: 1100px){
+        .dash-grid-2{ grid-template-columns:1fr 1fr !important; }
+      }
+    </style>
+    <div class="dash-grid-2" style="display:grid; gap:16px; grid-template-columns:1fr;">
+
+      <!-- כרטיס קנבן -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="title" style="margin:0;">קנבן</h2>
+          </div>
+          <div class="actions">
+            <a href="{{ url_for('kanban_page') }}" class="btn outline">פתיחה בעמוד מלא</a>
+          </div>
+        </div>
+        <div id="kanban-slot"
+             hx-get="/kanban/view"
+             hx-trigger="load"
+             hx-swap="innerHTML"
+             style="min-height:340px; padding:12px;">
+          <div class="muted">טוען קנבן…</div>
+          <noscript><div class="muted">JavaScript לא פעיל — לחץ על "פתיחה בעמוד מלא".</div></noscript>
+        </div>
+      </section>
+
+      <!-- כרטיס לוח שנה -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="title" style="margin:0;">לוח שנה</h2>
+          </div>
+          <div class="actions">
+            <a href="{{ url_for('calendar_page') }}" class="btn outline">פתיחה בעמוד מלא</a>
+          </div>
+        </div>
+        <div id="calendar-slot"
+             hx-get="/calendar/view"
+             hx-trigger="load"
+             hx-swap="innerHTML"
+             style="min-height:340px; padding:12px;">
+          <div class="muted">טוען לוח שנה…</div>
+          <noscript><div class="muted">JavaScript לא פעיל — לחץ על "פתיחה בעמוד מלא".</div></noscript>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- טעינת HTMX מקומית (לעבודה ללא אינטרנט) -->
+  <script src="{{ url_for('static', path='vendor/htmx.min.js') }}"></script>
+</div>
+{% endblock %}

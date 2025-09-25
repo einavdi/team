@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>מערכת ניהול</title>
+  <link rel="stylesheet" href="/static/style.css?v=3" />
+</head>
+<body>
+  <!-- לוגואים קטנים בפינות -->
+  <img src="/static/logo-left.png" class="logo-corner left" alt="left logo">
+  <img src="/static/logo-right.png" class="logo-corner right" alt="right logo">
+
+  <!-- סימן מים עדין במרכז -->
+  <div class="wm"><img src="/static/watermark.png" alt=""></div>
+
+  <!-- סרגל עליון -->
+  <header class="topbar glass">
+    <nav class="nav">
+      <a href="/" class="btn">דף ראשי</a>
+      <a href="/members" class="btn">חברי צוות</a>
+      <a href="/task/new" class="btn primary">משימה חדשה</a>
+	  <a href="/kanban" class="btn primary">התקדמות</a>
+	  <a href="/calendar" class="btn primary">לוח שנה</a>
+	  <a href="/dashboard" class="btn primary">דשבורד</a>
+    </nav>
+  </header>
+
+  <!-- תוכן -->
+  <main class="content glass">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

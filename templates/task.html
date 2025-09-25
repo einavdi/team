@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}משימה — {{task.title}}{% endblock %}
+
+{% block header %}
+  <h1>{{task.title}}</h1>
+  <nav class="nav-row">
+    <a class="btn" href="/">← חזרה</a>
+    <a class="btn" href="/task/{{task.id}}/edit">עריכת משימה</a>
+  </nav>
+{% endblock %}
+
+{% block content %}
+<article class="card">
+  <p><strong>תיאור:</strong> {{task.description or "—"}}</p>
+  <p><strong>נוצר ע"י:</strong> {{task.created_by_name or "—"}} <small>({{task.created_by_email or ""}})</small></p>
+  <p><strong>צוותים:</strong> {{ task.teams | map(attribute='name') | join(', ') }}</p>
+  <p><strong>משתתפים:</strong> {{ task.assignees | map(attribute='full_name') | join(', ') }}</p>
+  <p><strong>תאריכים:</strong> {{task.start_date or "—"}} → {{task.end_date or "—"}}</p>
+  <p><strong>סטטוס נוכחי:</strong> {{ task.status }}</p>
+</article>
+
+<section class="change-status card">
+  <h3>שינוי סטטוס</h3>
+  <form action="/task/{{task.id}}/status" method="post">
+    <label for="status">בחר סטטוס חדש:</label>
+    <select id="status" name="status" required>
+      {% for value,label in STATUS_CHOICES %}
+        <option value="{{ value }}" {{ "selected" if value == CURRENT_STATUS else "" }}>
+          {{ label }}
+        </option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">עדכן סטטוס</button>
+  </form>
+</section>
+
+<section class="updates card">
+  <h2>עדכונים</h2>
+  <ul class="updates-list">
+    {% for u in task.updates|sort(attribute="id", reverse=True) %}
+      <li class="update">
+        <div class="meta"><strong>{{ u.author.full_name if u.author else '—' }}</strong><small>{{u.created_at}}</small></div>
+        <pre>{{u.content}}</pre>
+      </li>
+    {% else %}
+      <li>אין עדיין עדכונים</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="add-update card">
+  <h3>הוספת עדכון</h3>
+  <form action="/task/{{task.id}}/update" method="post">
+    <label>מחבר העדכון</label>
+    <select name="author_id" required>
+      {% for m in task.assignees %}
+        <option value="{{m.id}}">{{m.full_name}} — {{m.team.name}}</option>
+      {% endfor %}
+    </select>
+
+    <label>תוכן העדכון</label>
+    <textarea name="content" rows="6" placeholder="מה בוצע? אילו בעיות/אתגרים?" required></textarea>
+
+    <button class="btn" type="submit">שלח עדכון</button>
+  </form>
+</section>
+{% endblock %}

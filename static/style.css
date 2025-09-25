@@ -1,0 +1,261 @@
+/* ============================
+   Team Project — Modern UI
+   Single source of truth
+   ============================ */
+
+/* ----- Palette ----- */
+:root{
+  --ink:#0b1220;         /* טקסט ראשי */
+  --muted:#6b7280;       /* טקסט משני */
+  --surface:#ffffff;     /* רקע קלפים/כרטיסים */
+  --border:#e6e9ef;      /* גבולות רכים */
+  --bg:#f6f8fb;          /* רקע הדף */
+
+  /* גוונים עכשוויים (טורקיז ↔ כחול עמוק) */
+  --primary:#22c1c3;
+  --primary2:#3a7bd5;
+
+  --pill:#eef2ff;        /* תגיות/רקע עדין */
+  --success:#10b981;
+  --danger:#dc2626;
+}
+
+/* רקע עמוד רך (ניתן להשאיר או להסיר) */
+body {
+  background: linear-gradient(135deg, #f0fff4 0%, #d1fae5 100%);
+  font-family: "Rubik", Arial, sans-serif;
+  color: var(--ink);
+  margin: 0;
+  padding: 0;
+}
+
+/* ----- Base / Reset ----- */
+*{box-sizing:border-box}
+html,body{
+  margin:0; padding:0; direction:rtl;
+  font-family:"Rubik","Heebo","Segoe UI",Arial,sans-serif;
+  color:var(--ink); background:var(--bg);
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+}
+a{ color:inherit; text-decoration:none }
+small.muted{ color:var(--muted) }
+
+/* ----- Corner logos (double size) ----- */
+.logo-corner{
+  position:fixed; top:10px; height:88px; width:auto; z-index:50; opacity:.92;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.08));
+}
+.logo-corner.left{ left:16px }
+.logo-corner.right{ right:16px }
+@media (max-width:680px){ .logo-corner{ height:64px } }
+
+/* ----- Watermark (very subtle) ----- */
+.wm{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:0; }
+.wm img{ width:min(38vw,520px); opacity:.05; filter:grayscale(1) contrast(.9) }
+
+/* ----- Topbar & Content shells ----- */
+.topbar{
+  position:sticky; top:10px; z-index:10;
+  margin:12px auto; max-width:1200px; padding:8px 12px;
+  background:var(--surface); border:1px solid var(--border); border-radius:14px;
+  backdrop-filter:blur(6px);
+}
+.nav .btn{ margin-inline-end:8px }
+.content{
+  position:relative; z-index:1;
+  max-width:1200px; margin:18px auto; padding:16px;
+  background:var(--surface); border:1px solid var(--border); border-radius:16px;
+}
+
+/* ----- Buttons (אחידות כמו "+ משימה חדשה") ----- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:9px 12px; border-radius:12px; border:0; cursor:pointer; text-decoration:none;
+  color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--primary2));
+  box-shadow:0 6px 18px rgba(58,123,213,.22);
+  transition:.15s ease;
+}
+.btn:hover{ transform:translateY(-1px); box-shadow:0 8px 22px rgba(58,123,213,.30) }
+.btn:active{ transform:translateY(0) }
+.btn.small{ padding:6px 8px; font-size:.85rem }
+.btn.danger{ filter:hue-rotate(-30deg) saturate(1.05) } /* אותו מראה, גוון חם */
+.btn.ghost{
+  background:transparent; color:var(--ink); border:1px solid var(--border); box-shadow:none;
+}
+.btn.outline{
+  background:#fff; color:var(--ink); border:1px solid var(--border);
+  box-shadow:0 2px 8px rgba(0,0,0,.04);
+}
+
+/* ----- Cards / Panels ----- */
+.card{ background:#fff; border:1px solid var(--border); border-radius:16px; padding:16px }
+.form-card{ padding:0 }
+.card-head{
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding:16px; border-bottom:1px solid var(--border);
+}
+.card-head .title{ margin:0; font-size:1.6rem }
+.card-head .subtitle{ margin:.25rem 0 0; color:var(--muted) }
+
+/* ----- Forms (grid) ----- */
+.form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:16px }
+.form-grid .span2{ grid-column:1/-1 }
+.field label{ display:block; font-weight:600; margin-bottom:6px; color:#0f172a }
+
+input,select,textarea{
+  width:100%; padding:10px 12px; font:inherit;
+  background:#fff; border:1px solid var(--border); border-radius:12px; outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#93c5fd; box-shadow:0 0 0 4px rgba(147,197,253,.22);
+}
+textarea{ resize:vertical }
+
+/* חץ יפה ל-select */
+select{
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%236b7280'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:10px center;
+  padding-right:12px; padding-left:34px;
+}
+
+/* ----- Segmented controls (status/priority) ----- */
+.segmented{
+  display:flex; flex-wrap:wrap; gap:8px;
+  background:#f3f4f6; padding:6px; border-radius:12px; border:1px solid var(--border);
+}
+.segmented input{ display:none }
+.segmented label{
+  padding:8px 10px; border-radius:10px; border:1px solid transparent; cursor:pointer; user-select:none;
+}
+.segmented input:checked + label{
+  color:#fff; border-color:transparent;
+  background:linear-gradient(135deg,var(--primary),var(--primary2));
+  box-shadow:0 6px 14px rgba(74,108,247,.18);
+}
+
+/* ----- Chips (team selection) ----- */
+.chips{ display:flex; flex-wrap:wrap; gap:8px }
+.chips input{ display:none }
+.chips .chip{
+  display:inline-block; padding:6px 10px; border-radius:999px;
+  border:1px solid var(--border); background:#fff; cursor:pointer;
+}
+.chips input:checked + .chip{
+  color:#fff; border-color:transparent;
+  background:linear-gradient(135deg,var(--primary),var(--primary2));
+  box-shadow:0 6px 14px rgba(74,108,247,.18);
+}
+
+/* ----- Members grid (3 columns) ----- */
+.member-grid-3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px }
+@media (max-width: 980px){ .member-grid-3{ grid-template-columns:repeat(2,1fr) } }
+@media (max-width: 640px){ .member-grid-3{ grid-template-columns:1fr } }
+
+/* "גלולות" לבחירת אנשים: label.chk.pill > input + span.pill-body */
+label.chk.pill{ display:flex; align-items:stretch }
+label.chk.pill > input{ position:absolute; opacity:0; pointer-events:none }
+.pill-body{
+  width:100%; background:#fff; border:1px solid var(--border);
+  border-radius:16px; padding:.5rem .7rem; display:block;
+  box-shadow:0 1px 0 rgba(0,0,0,.02);
+}
+.pill-body strong{ display:block }
+.pill-body small{ color:#6b7280 }
+label.chk.pill > input:checked + .pill-body{
+  color:#fff; border-color:transparent;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  box-shadow: 0 6px 16px rgba(58,123,213,.30);
+}
+
+/* גריד לטופס הוספת איש צוות */
+.add-member-grid{
+  display:grid; grid-template-columns: 2fr 2fr 1.2fr auto; gap:10px; margin: 12px 0 6px;
+}
+@media (max-width: 880px){ .add-member-grid{ grid-template-columns:1fr } }
+
+/* ----- Tables ----- */
+.table-wrap{ overflow:auto }
+table{ width:100%; border-collapse:separate; border-spacing:0 }
+th,td{ padding:10px; border-bottom:1px solid var(--border) }
+thead th{ background:#f8fafc; text-align:right }
+.chip{ font-size:.85rem }
+
+/* ----- Kanban ----- */
+.kanban{ display:grid; grid-template-columns:repeat(5,1fr); gap:12px }
+.kan-col{ background:#fbfcff; border:1px dashed var(--border); border-radius:14px; padding:10px; min-height:240px }
+.kan-title{ font-weight:800; margin-bottom:8px }
+.dropzone{ min-height:190px; display:flex; flex-direction:column; gap:8px }
+.kcard{ background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px; cursor:grab }
+.kcard:active{ cursor:grabbing }
+.khead{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px }
+.kid{ color:#64748b; font-size:.8rem }
+.kprio{ border:1px solid var(--border); border-radius:6px; padding:2px 6px; font-size:.8rem; background:var(--pill) }
+.kdue{ font-size:.85rem; color:#334155; margin-top:4px }
+@media (max-width:1000px){ .kanban{ grid-template-columns:1fr 1fr } }
+@media (max-width:640px){ .kanban{ grid-template-columns:1fr } }
+
+/* ----- Utilities ----- */
+.small{ font-size:.85rem } .muted{ color:var(--muted) }
+
+/* kill any older background hacks */
+body::before{ content:none !important; }
+/* ============================
+   FIX: אחידות בין <a class="btn"> ל-<button class="btn">
+   ============================ */
+a.btn,
+button.btn {
+  font: inherit;          /* שימוש באותו פונט */
+  line-height: 1;         /* איפוס line-height */
+  border: none;           /* ביטול גבול ברירת מחדל */
+  box-sizing: border-box; /* עקביות חישוב גדלים */
+}
+
+/* אופציונלי – מבטיח ששני הכפתורים יהיו תמיד באותו רוחב */
+.actions .btn {
+  min-width: 100px;       /* שנה את הערך לפי כמה רחב אתה רוצה */
+  text-align: center;
+}
+/* ==== Calendar (namespaced) ==== */
+.cal-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  width: 100%;
+  /* אם base משתמש ב- CSS Grid עם כמה עמודות, זה פורס את הלוח על כולן */
+  grid-column: 1 / -1 !important;
+}
+
+.cal-header { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cal-title { font-weight: 700; font-size: 20px; }
+.cal-nav a { text-decoration: none; padding: 8px 12px; border: 1px solid #ddd; border-radius: 10px; background: #fff; }
+
+.cal-filterbar { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e6e6ee; border-radius: 14px; background: #fff; margin-bottom: 12px; overflow: hidden; }
+.cal-group { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.cal-group-title { font-weight: 600; font-size: 13px; }
+.cal-chips-row { display: flex; align-items: center; gap: 10px; overflow-x: auto; padding-block: 2px; }
+.cal-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.cal-chip input { vertical-align: middle; }
+
+.cal-btn { text-decoration: none; padding: 8px 12px; border: 1px solid #ddd; border-radius: 10px; background: #fff; }
+.cal-btn.primary { border-color: #cdd4ff; background: #eef2ff; }
+
+.cal-board { background: #fff; border: 1px solid #e6e6ee; border-radius: 14px; overflow: hidden; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #eee; width: 100%; }
+.cal-dow { padding: 10px; text-align: center; background: #fafafe; font-weight: 600; border-bottom: 1px solid #eee; }
+.cal-cell { min-height: 120px; border-left: 1px solid #f0f0f5; border-bottom: 1px solid #f0f0f5; padding: 8px; position: relative; }
+.cal-cell:nth-child(7n) { border-left: none; }
+.cal-date { font-size: 12px; color: #666; position: absolute; top: 6px; left: 8px; }
+.cal-date.today { background: #3b82f6; color: #fff; padding: 2px 6px; border-radius: 10px; }
+
+.cal-task { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 18px; line-height: 1.2; }
+.cal-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; border: 1px solid rgba(0,0,0,.08); }
+.cal-badge { font-size: 11px; padding: 2px 6px; border: 1px solid #e5e7eb; border-radius: 999px; color: #374151; background: #f9fafb; }
+.cal-muted { color: #aaa; }
+
+.cal-legend-card { background: #fff; border: 1px solid #e6e6ee; border-radius: 14px; padding: 10px 12px; margin-top: 12px; }
+.cal-legend-title { font-weight: 600; margin-bottom: 6px; }
+.cal-legend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px 16px; max-height: 76px; overflow-y: auto; padding-right: 2px; }
+.cal-legend-item { display: flex; align-items: center; gap: 8px; min-height: 28px; }

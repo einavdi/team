@@ -1,0 +1,48 @@
+{# templates/_calendar.html #}
+{% set m = display_date.month %}
+{% set y = display_date.year %}
+<div data-year="{{ y }}" data-month="{{ m }}">
+  <div class="flex items-center justify-between mb-2">
+    <div class="text-lg font-bold">{{ display_date.strftime('%B %Y') }}</div>
+  </div>
+
+  <div class="grid grid-cols-7 text-center text-xs font-medium text-gray-500 mb-2">
+    <div>א׳</div><div>ב׳</div><div>ג׳</div><div>ד׳</div><div>ה׳</div><div>ו׳</div><div>ש׳</div>
+  </div>
+
+  <div class="grid grid-cols-7 gap-1">
+    {% for week in weeks %}
+      {% for day in week %}
+        {% set is_cur = (day.month == m) %}
+        <div class="rounded-xl p-2 border min-h-[110px] text-xs text-right space-y-1 {{ 'bg-white' if is_cur else 'bg-gray-50 opacity-70' }}">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-semibold">{{ day.day }}</span>
+          </div>
+
+          <div class="space-y-1">
+            {% for p in day_projects[day.isoformat()] %}
+              {# צבע צוות: ניקח את הצוות הראשון של המשימה אם קיים; אחרת ברירת מחדל #}
+              {% set team = (p.teams[0].name if p.teams and p.teams[0] else None) %}
+              {% set team_color = colors.get(team, '#999') %}
+
+              <div class="truncate px-2 py-1 rounded-lg border"
+                   style="border-color: {{ team_color }}; background: rgba(0,0,0,0.03); position: relative;"
+                   title="{{ p.name or p.title }}">
+                <span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:999px;background: {{ team_color }};margin-left:6px;vertical-align:middle;"></span>
+                <span style="vertical-align:middle;">
+                  {{ p.name or p.title }}
+                </span>
+                {# תווית צוות (אם יש) #}
+                {% if team %}
+                  <span class="tag" style="float:left;font-size:10px;padding:2px 6px;border-radius:10px;border:1px solid {{ team_color }};color:#444;background:rgba(255,255,255,.6);">
+                    {{ team }}
+                  </span>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>

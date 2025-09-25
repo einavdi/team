@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set month_names = ["", "ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"] %}
+
+<div class="cal-container">
+
+  <!-- Header + Navigation -->
+  <div class="cal-header">
+    <div class="cal-title">לוח שנה — {{ month_names[month] }} {{ year }}</div>
+    <div class="cal-nav">
+      <a class="cal-btn" href="{{ url_for('calendar_page') }}?year={{ prev_year }}&month={{ prev_month }}{% for t in selected_teams %}&teams={{ t }}{% endfor %}{% for s in selected_status %}&status={{ s }}{% endfor %}">חודש קודם</a>
+      <a class="cal-btn" href="{{ url_for('calendar_page') }}?year={{ next_year }}&month={{ next_month }}{% for t in selected_teams %}&teams={{ t }}{% endfor %}{% for s in selected_status %}&status={{ s }}{% endfor %}">חודש הבא</a>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <form method="get" action="{{ url_for('calendar_page') }}" class="cal-filterbar">
+    <div class="cal-group">
+      <span class="cal-group-title">צוותים:</span>
+      <div class="cal-chips-row">
+        {% for t in all_teams %}
+          <label class="cal-chip"><input type="checkbox" name="teams" value="{{ t }}" {% if t in selected_teams %}checked{% endif %}> {{ t }}</label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="cal-group">
+      <span class="cal-group-title">סטטוסים:</span>
+      <div class="cal-chips-row">
+        {% for s in all_status %}
+          <label class="cal-chip"><input type="checkbox" name="status" value="{{ s }}" {% if s in selected_status %}checked{% endif %}> {{ s }}</label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="margin-inline-start:auto; display:flex; gap:8px;">
+      <button class="btn" type="submit">סנן</button>
+      <a class="btn outline" href="{{ url_for('calendar_page') }}?year={{ today.year }}&month={{ today.month }}{% for t in selected_teams %}&teams={{ t }}{% endfor %}{% for s in selected_status %}&status={{ s }}{% endfor %}">חודש נוכחי</a>
+    </div>
+  </form>
+
+  <!-- Calendar Grid -->
+  <div class="cal-board">
+    <div class="cal-grid">
+      <div class="cal-dow">ראשון</div>
+      <div class="cal-dow">שני</div>
+      <div class="cal-dow">שלישי</div>
+      <div class="cal-dow">רביעי</div>
+      <div class="cal-dow">חמישי</div>
+      <div class="cal-dow">שישי</div>
+      <div class="cal-dow">שבת</div>
+    </div>
+
+    <div class="cal-grid">
+      {% set total_days = (end - start).days + 1 %}
+      {% for i in range(total_days) %}
+        {% set d = start + timedelta(days=i) %}
+        {% set in_month = (d.month == month) %}
+        <div class="cal-cell" style="background: {{ '#fff' if in_month else '#fafafa' }};">
+          <div class="cal-date {{ 'today' if d == today else '' }}">{{ d.day }}</div>
+
+          {% for t in by_day[d] %}
+            {% set team_color = None %}
+            {% for tm in t.teams %}
+              {% if colors.get(tm.name) %}
+                {% set team_color = colors.get(tm.name) %}
+              {% endif %}
+            {% endfor %}
+            <div class="cal-task">
+              <span class="cal-dot" style="background: {{ team_color if team_color else '#d1d5db' }};"></span>
+              <div>
+                <div title="{{ t.description|default('', true) }}">{{ t.title }}</div>
+                <div class="cal-muted">
+                  {% if t.status %}<span class="cal-badge">{{ t.status }}</span>{% endif %}
+                  {% if t.teams|length %}
+                    · {{ t.teams | map(attribute="name") | list | join(", ") }}
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Legend at bottom -->
+  <div class="cal-legend-card">
+    <div class="cal-legend-title">מקרא צבעים</div>
+    <div class="cal-legend-grid">
+      {% for team, color in colors.items() %}
+        <div class="cal-legend-item">
+          <span class="cal-dot" style="background: {{ color }};"></span>
+          <span>{{ team }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

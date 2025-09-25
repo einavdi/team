@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}חברי צוות והנהלה{% endblock %}
+{% block content %}
+<section class="card">
+  <header class="card-head">
+    <div>
+      <h1 class="title">חברי צוות</h1>
+      <p class="subtitle">הוספה, מחיקה ורשימה לפי צוות</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/teams">צוותים</a>
+    </div>
+  </header>
+
+  <form class="add-member-grid" action="/members/add" method="post">
+    <input name="full_name" placeholder="שם מלא" required>
+    <input name="email" placeholder="אימייל">
+    <select name="team_id">
+      <option value="">— צוות —</option>
+      {% for t in teams %}<option value="{{t.id}}">{{t.name}}</option>{% endfor %}
+    </select>
+    <button class="btn primary" type="submit">הוספת איש צוות</button>
+  </form>
+
+  <div class="field span2" style="margin-top:12px">
+    <input id="q" placeholder="חפש לפי שם/צוות" oninput="filterMembers(this.value)"/>
+  </div>
+
+  {% set mems = members|list %}
+  {% for group in mems|groupby('team.name') %}
+    {% set team_name = group.grouper if group.grouper else "ללא צוות" %}
+    <h2 class="team-title">{{ team_name }}</h2>
+    <div class="member-grid-3">
+      {% for m in group.list %}
+      <div class="card pill">
+        <div class="pill-body">
+          <strong>{{ m.full_name }}</strong><br>
+          <small>{{ m.email or "—" }}</small>
+        </div>
+        <form action="/members/{{m.id}}/delete" method="post" onsubmit="return confirm('למחוק {{m.full_name}}?')">
+          <button class="btn danger small" type="submit">מחק</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</section>
+
+<script>
+function filterMembers(q){
+  q = (q||"").toLowerCase();
+  document.querySelectorAll(".member-grid-3 .card, .member-grid-3 .chk").forEach(el=>{
+    const text = (el.innerText||"").toLowerCase();
+    el.style.display = text.includes(q) ? "" : "none";
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+services:
+  db_init:
+    build: .
+    environment:
+      TEAM_PORTAL_DB: /data/team_portal.db
+    volumes:
+      - team_portal_data:/data
+      - ./outbox:/app/outbox
+      - ./:/app
+    command: ["python", "db_init.py"]
+    restart: "no"
+
+  app:
+    build: .
+    depends_on:
+      db_init:
+        condition: service_completed_successfully
+    environment:
+      TEAM_PORTAL_DB: /data/team_portal.db
+    ports:
+      - "8888:8888"
+    volumes:
+      - team_portal_data:/data
+      - ./outbox:/app/outbox
+      - ./:/app
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8888"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8888/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  team_portal_data:

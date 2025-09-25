@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}צוותים{% endblock %}
+{% block header %}
+  <h1>צוותים + הנהלה</h1>
+  <nav class="nav-row">
+    <a class="btn" href="/">דף פרויקטים</a>
+    <a class="btn" href="/task/new">+ משימה חדשה</a>
+    <a class="btn" href="/calendar">לוח שנה</a>
+  </nav>
+{% endblock %}
+{% block content %}
+<section class="management card">
+  <h2>הנהלה</h2>
+  <ul>
+    {% for m in management %}
+      <li><strong>{{m.full_name}}</strong> — {{m.role}} <small>({{m.email}})</small></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="teams card">
+  <h2>צוותים</h2>
+  {% for t in teams %}
+    <div class="team-card">
+      <h3>{{t.name}} <small>(ראש צוות: {{t.lead_name}} — {{t.lead_email}})</small></h3>
+      <ul class="members">
+        {% for m in t.members %}
+          <li>{{m.full_name}} <small>({{m.email}})</small></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}

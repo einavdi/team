@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Kanban — סטטוס פרויקטים{% endblock %}
+{% block header %}
+  <h1>Kanban — סטטוס פרויקטים</h1>
+  <nav class="nav-row">
+    <a class="btn" href="/">דף פרויקטים</a>
+    <a class="btn" href="/task/new">+ משימה חדשה</a>
+    <a class="btn" href="/calendar">לוח שנה</a>
+  </nav>
+{% endblock %}
+{% block content %}
+<section class="kanban-wrap" style="padding:16px 24px">
+  <div class="kanban-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+    {% for col in ['Open','In Progress','Blocked','Done'] %}
+    <div class="kanban-col" style="background:#fff;border:1px solid #ece3ff;border-radius:14px;min-height:320px">
+      <div style="padding:12px 12px 0"><h3 style="margin:0">{{col}}</h3></div>
+      <div style="padding:8px 12px 12px">
+        {% for t in board[col] %}
+          {% set c = '#6f42c1' %}
+          {% if t.teams and t.teams[0].name in colors %}{% set c = colors[t.teams[0].name] %}{% endif %}
+          <div class="card" style="background:#fbf9ff;border:1px solid #e6dafc;border-radius:12px;padding:10px;margin:10px 0">
+            <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+              <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.title }}</div>
+              <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{c}}"></span>
+            </div>
+            <div><small>צוותים: {{ t.teams | map(attribute='name') | join(', ') }}</small></div>
+            <div><small>טווח: {{t.start_date or '—'}} → {{t.end_date or '—'}}</small></div>
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center;justify-content:space-between">
+              <span class="status-pill" style="display:inline-block;padding:4px 10px;border-radius:999px;border:2px solid {{c}};background:#fff">{{t.status}}</span>
+              <a class="btn" href="/task/{{t.id}}">פתח</a>
+            </div>
+          </div>
+        {% else %}
+          <div class="card"><small>אין פריטים</small></div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
